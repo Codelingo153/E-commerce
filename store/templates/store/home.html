@@ -1,0 +1,107 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laptop Store</title>
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/">LAPTOP <span>STORE</span></a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-inner">
+            <h1>Find the laptop that fits your work.</h1>
+            <p>Filter by category or brand, and sort by price or release date.</p>
+        </div>
+    </section>
+
+    <main class="page">
+        <form class="toolbar" method="get" action="/">
+            <div class="toolbar-grid">
+                <div class="field">
+                    <label for="search">Search</label>
+                    <input type="text" id="search" name="search" placeholder="Search by name" value="{{ search }}">
+                </div>
+
+                <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" onchange="this.form.submit()">
+                        <option value="">All categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.name }}" {% if selected_category == category.name %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="brand">Brand</label>
+                    <select id="brand" name="brand" onchange="this.form.submit()">
+                        <option value="">All brands</option>
+                        {% for brand in brands %}
+                            <option value="{{ brand }}" {% if selected_brand == brand %}selected{% endif %}>{{ brand }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="sort">Sort by</label>
+                    <select id="sort" name="sort" onchange="this.form.submit()">
+                        {% for value, label in sort_choices %}
+                            <option value="{{ value }}" {% if selected_sort == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="toolbar-actions">
+                <button type="submit" class="apply-btn">Search</button>
+                <a class="reset-link" href="/">Reset</a>
+            </div>
+        </form>
+
+        <p class="result-count">{{ products.count }} laptop{{ products.count|pluralize }} found</p>
+
+        <div class="grid">
+            {% for product in products %}
+                <article class="card">
+                    <div class="card-top">
+                        <span class="card-brand">{{ product.brand }}</span>
+                        <span class="card-category">{{ product.category.name }}</span>
+                    </div>
+                    <div class="card-body">
+                        <h2>{{ product.name }}</h2>
+                        <p class="card-desc">{{ product.description }}</p>
+                        <div class="specs">
+                            <div class="spec"><span>Processor</span><b>{{ product.processor }}</b></div>
+                            <div class="spec"><span>Memory</span><b>{{ product.ram }}</b></div>
+                            <div class="spec"><span>Storage</span><b>{{ product.storage }}</b></div>
+                            <div class="spec"><span>Screen</span><b>{{ product.screen_size }}</b></div>
+                            {% if product.release_date %}
+                                <div class="spec"><span>Released</span><b>{{ product.release_date|date:"M Y" }}</b></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-foot">
+                        <div class="price">₱{{ product.price|floatformat:"0g" }}</div>
+                        {% if product.stock == 0 %}
+                            <div class="stock out">Out of stock</div>
+                        {% elif product.stock <= 5 %}
+                            <div class="stock low">Only {{ product.stock }} left</div>
+                        {% else %}
+                            <div class="stock ok">In stock</div>
+                        {% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <p class="empty">No laptops match your filters. Try the Reset link.</p>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+</html>
